@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DreamzHub Operations Hub</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <!-- Login screen -->
+    <div id="login-screen" class="login-screen">
+      <div class="login-left">
+        <div class="brand">
+          <div class="brand-mark">D</div>
+          <div>
+            <h1>DreamzHub Operations Hub</h1>
+            <p>Back office for orders, payments, returns and support.</p>
+          </div>
+        </div>
+        <ul class="feature-list">
+          <li>Track every order from placed to delivered</li>
+          <li>Collect cash on delivery and reconcile UPI payments</li>
+          <li>Handle returns, refunds and stock automatically</li>
+          <li>Manage customers, tickets and audit logs</li>
+        </ul>
+      </div>
+      <div class="login-right">
+        <form id="login-form" class="login-card">
+          <h2>Sign in</h2>
+          <p class="muted">Use your staff account to continue.</p>
+          <label>Email
+            <input type="email" id="login-email" required autocomplete="username" />
+          </label>
+          <label>Password
+            <input type="password" id="login-password" required autocomplete="current-password" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          <div class="demo-accounts">
+            <span>Demo accounts (password: Password@123)</span>
+            <div class="demo-buttons">
+              <button type="button" class="btn btn-ghost" data-demo="admin@demo.com">Admin</button>
+              <button type="button" class="btn btn-ghost" data-demo="staff@demo.com">Staff</button>
+              <button type="button" class="btn btn-ghost" data-demo="support@demo.com">Support</button>
+            </div>
+          </div>
+          <div id="login-error" class="error-text"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- App shell -->
+    <div id="app-shell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-mark small">D</div>
+          <div>
+            <div class="brand-name">DreamzHub</div>
+            <div class="brand-sub">Operations Hub</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="orders">Orders</button>
+          <button class="nav-item" data-view="returns">Returns</button>
+          <button class="nav-item" data-view="products">Products</button>
+          <button class="nav-item" data-view="customers">Customers</button>
+          <button class="nav-item" data-view="tickets">Support tickets</button>
+          <button class="nav-item admin-only" data-view="audit">Audit log</button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <div class="user-name" id="current-user-name"></div>
+            <div class="user-role" id="current-user-role"></div>
+          </div>
+          <button id="logout-btn" class="btn btn-ghost btn-block">Sign out</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h2 id="view-title">Dashboard</h2>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
+
+        <section class="content">
+          <!-- Dashboard -->
+          <div class="view active" id="view-dashboard">
+            <div class="kpi-grid" id="kpi-grid"></div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">Revenue, last 7 days</div>
+                <div class="bar-chart" id="revenue-chart"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">Order status</div>
+                <div id="status-breakdown"></div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">Low stock items</div>
+                <div id="low-stock-list"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">Top products</div>
+                <div id="top-products-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orders -->
+          <div class="view" id="view-orders">
+            <div class="toolbar">
+              <input type="search" id="order-search" placeholder="Search order, customer, phone..." />
+              <select id="order-status-filter">
+                <option value="">All statuses</option>
+                <option>PLACED</option><option>PACKED</option><option>SHIPPED</option>
+                <option>DELIVERED</option><option>CANCELLED</option><option>RETURNED</option>
+              </select>
+              <select id="order-payment-filter">
+                <option value="">All payments</option>
+                <option value="PENDING">Pending</option><option value="PAID">Paid</option>
+                <option value="REFUNDED">Refunded</option><option value="FAILED">Failed</option>
+              </select>
+              <button class="btn btn-primary" id="new-order-btn">New order</button>
+            </div>
+            <div class="card table-card">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Order</th><th>Customer</th><th>Items</th><th>Total</th>
+                  <th>Payment</th><th>Status</th><th>Date</th>
+                </tr></thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
+              <div class="pagination" id="orders-pagination"></div>
+            </div>
+          </div>
+
+          <!-- Returns -->
+          <div class="view" id="view-returns">
+            <div class="toolbar">
+              <select id="return-status-filter">
+                <option value="">All statuses</option>
+                <option>REQUESTED</option><option>APPROVED</option><option>REJECTED</option>
+                <option>RECEIVED</option><option>REFUNDED</option>
+              </select>
+              <button class="btn btn-primary" id="new-return-btn">New return</button>
+            </div>
+            <div class="card table-card">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Return</th><th>Order</th><th>Customer</th><th>Reason</th>
+                  <th>Refund</th><th>Status</th><th>Date</th>
+                </tr></thead>
+                <tbody id="returns-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Products -->
+          <div class="view" id="view-products">
+            <div class="toolbar">
+              <input type="search" id="product-search" placeholder="Search name or SKU..." />
+              <select id="product-category-filter"><option value="">All categories</option></select>
+              <label class="checkbox"><input type="checkbox" id="low-stock-only" /> Low stock only</label>
+              <button class="btn btn-primary" id="new-product-btn">New product</button>
+            </div>
+            <div class="card table-card">
+              <table class="data-table">
+                <thead><tr>
+                  <th>SKU</th><th>Name</th><th>Category</th><th>Price</th>
+                  <th>Stock</th><th>Status</th><th></th>
+                </tr></thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Customers -->
+          <div class="view" id="view-customers">
+            <div class="toolbar">
+              <input type="search" id="customer-search" placeholder="Search name, phone, email, city..." />
+              <button class="btn btn-primary" id="new-customer-btn">New customer</button>
+            </div>
+            <div class="card table-card">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Name</th><th>Phone</th><th>Email</th><th>City</th><th></th>
+                </tr></thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tickets -->
+          <div class="view" id="view-tickets">
+            <div class="toolbar">
+              <input type="search" id="ticket-search" placeholder="Search ticket, subject, customer..." />
+              <select id="ticket-status-filter">
+                <option value="">All statuses</option>
+                <option>OPEN</option><option>IN_PROGRESS</option><option>RESOLVED</option><option>CLOSED</option>
+              </select>
+              <select id="ticket-priority-filter">
+                <option value="">All priorities</option>
+                <option>LOW</option><option>MEDIUM</option><option>HIGH</option>
+              </select>
+              <button class="btn btn-primary" id="new-ticket-btn">New ticket</button>
+            </div>
+            <div class="card table-card">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Ticket</th><th>Subject</th><th>Customer</th><th>Priority</th>
+                  <th>Status</th><th>Assignee</th><th>Replies</th>
+                </tr></thead>
+                <tbody id="tickets-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Audit -->
+          <div class="view" id="view-audit">
+            <div class="card table-card">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th>
+                </tr></thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-root" class="modal-root hidden"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

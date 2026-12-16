@@ -1,0 +1,36 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: dreamzhub-ops-hub
+  datasource:
+    url: jdbc:h2:mem:dreamzhubops;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-key-change-me-in-production-32bytes}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000}
+  razorpay:
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:dev-razorpay-webhook-secret-change-me}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  seed: ${APP_SEED:true}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    org.hibernate.SQL: warn

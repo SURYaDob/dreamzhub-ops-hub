@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:opshub-test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  jwt:
+    secret: test-secret-key-for-integration-tests-32bytes
+    expiration-ms: 3600000
+  razorpay:
+    webhook-secret: test-razorpay-webhook-secret
+  cors:
+    allowed-origins: http://localhost:5173
+  seed: true
