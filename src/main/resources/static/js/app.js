@@ -89,7 +89,8 @@ function setView(name) {
   $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.view === name));
   const titles = {
     dashboard: 'Dashboard', orders: 'Orders', returns: 'Returns', products: 'Products',
-    customers: 'Customers', tickets: 'Support tickets', audit: 'Audit log',
+    customers: 'Customers', tickets: 'Support tickets',   audit: 'Audit log',
+  recon: 'Reconciliation',
   };
   $('#view-title').textContent = titles[name] || name;
   loadView(name);
@@ -104,6 +105,7 @@ async function loadView(name) {
     else if (name === 'customers') await loadCustomers();
     else if (name === 'tickets') await loadTickets();
     else if (name === 'audit') await loadAudit();
+    else if (name === 'recon') await loadRecon();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -964,3 +966,92 @@ async function bootstrap() {
 }
 
 bootstrap();
+
+/* Reconciliation module */
+async function loadRecon() {
+  try {
+    const batches = await api('/api/reconciliation/batches');
+    const tbody = document.getElementById('recon-batches');
+    tbody.innerHTML = batches.map((b) => `
+      <tr><td>${b.id}</td><td>${b.type}</td><td>${esc(b.fileName)}</td><td>${b.acceptedCount}</td><td>${b.rejectedCount}</td><td>${b.duplicateCount}</td></tr>
+    `).join('') || '<tr><td colspan="6" class="empty">No batches.</td></tr>';
+    await loadReconRecords();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function previewRecon() {
+  const type = document.getElementById('recon-type').value;
+  const csv = document.getElementById('recon-csv').value;
+  try {
+    const rows = await api('/api/reconciliation/preview', { method: 'POST', body: JSON.stringify({ type, csv }) });
+    const root = document.getElementById('recon-preview');
+    root.innerHTML = '<table class="data-table"><thead><tr><th>Row</th><th>Valid</th><th>Errors</th></tr></thead><tbody>' +
+      rows.map((r) => `<tr><td>${r.rowNumber}</td><td>${r.valid}</td><td>${(r.errors||[]).join(', ')}</td></tr>`).join('') +
+      '</tbody></table>';
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function commitRecon() {
+  const type = document.getElementById('recon-type').value;
+  const fileName = document.getElementById('recon-file').value || 'statement.csv';
+  const csv = document.getElementById('recon-csv').value;
+  try {
+    const batch = await api('/api/reconciliation/import', { method: 'POST', body: JSON.stringify({ type, fileName, csv }) });
+    toast('Imported: accepted ' + batch.acceptedCount + ', rejected ' + batch.rejectedCount + ', duplicates ' + batch.duplicateCount, 'success');
+    document.getElementById('recon-preview').innerHTML = '';
+    loadRecon();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function loadReconRecords() {
+  const type = document.getElementById('recon-record-type').value;
+  const status = document.getElementById('recon-record-status').value;
+  const params = new URLSearchParams();
+  if (type) params.set('type', type);
+  if (status) params.set('status', status);
+  try {
+    const recs = await api('/api/reconciliation/records?' + params.toString());
+    const tbody = document.getElementById('recon-records');
+    tbody.innerHTML = recs.map((r) => `
+      <tr>
+        <td>${esc(r.reference)}</td><td>${r.recordType}</td><td>${r.expectedAmount}</td><td>${r.actualAmount}</td><td>${r.variance}</td><td>${r.status}</td>
+        <td class="actions">
+          ${r.status !== 'RESOLVED' ? `<button class="btn btn-success" onclick="resolveRecon(${r.id})">Resolve</button>` : `<button class="btn btn-ghost" onclick="reopenRecon(${r.id})">Reopen</button>`}
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" class="empty">No records.</td></tr>';
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function resolveRecon(id) {
+  const reason = prompt('Resolution reason');
+  if (!reason) return;
+  try {
+    await api('/api/reconciliation/records/' + id + '/resolve', { method: 'POST', body: JSON.stringify({ reason }) });
+    toast('Resolved', 'success');
+    loadReconRecords();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function reopenRecon(id) {
+  const reason = prompt('Reopen reason');
+  if (!reason) return;
+  try {
+    await api('/api/reconciliation/records/' + id + '/reopen', { method: 'POST', body: JSON.stringify({ reason }) });
+    toast('Reopened', 'success');
+    loadReconRecords();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+function exportRecon() {
+  const type = document.getElementById('recon-record-type').value;
+  const url = '/api/reconciliation/export' + (type ? '?type=' + encodeURIComponent(type) : '');
+  window.open(url, '_blank');
+}
+
+window.previewRecon = previewRecon;
+window.commitRecon = commitRecon;
+window.loadReconRecords = loadReconRecords;
+window.resolveRecon = resolveRecon;
+window.reopenRecon = reopenRecon;
+window.exportRecon = exportRecon;

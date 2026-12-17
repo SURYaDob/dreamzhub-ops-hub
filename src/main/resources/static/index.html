@@ -69,6 +69,7 @@
           <button class="nav-item" data-view="products">Products</button>
           <button class="nav-item" data-view="customers">Customers</button>
           <button class="nav-item" data-view="tickets">Support tickets</button>
+          <button class="nav-item" data-view="recon">Reconciliation</button>
           <button class="nav-item admin-only" data-view="audit">Audit log</button>
         </nav>
         <div class="sidebar-footer">
@@ -230,6 +231,42 @@
                 </tr></thead>
                 <tbody id="audit-tbody"></tbody>
               </table>
+            </div>
+          </div>
+
+          <div class="view" id="view-recon">
+            <div class="card">
+              <h3>Import statement</h3>
+              <div class="form-grid">
+                <div class="form-field"><label>Type</label>
+                  <select id="recon-type">
+                    <option value="COD_REMITTANCE">COD remittance</option>
+                    <option value="PAYMENT_SETTLEMENT">Payment settlement</option>
+                    <option value="REFUND_STATEMENT">Refund statement</option>
+                  </select></div>
+                <div class="form-field"><label>File name</label><input id="recon-file" /></div>
+              </div>
+              <label>CSV content</label>
+              <textarea id="recon-csv" style="width:100%;height:120px;"></textarea>
+              <div style="margin-top:8px;">
+                <button class="btn btn-ghost" onclick="previewRecon()">Preview</button>
+                <button class="btn btn-primary" onclick="commitRecon()">Commit</button>
+              </div>
+              <div id="recon-preview"></div>
+            </div>
+            <div class="card table-card" style="margin-top:12px;">
+              <h3>Batches</h3>
+              <table class="data-table"><thead><tr><th>ID</th><th>Type</th><th>File</th><th>Accepted</th><th>Rejected</th><th>Duplicates</th></tr></thead><tbody id="recon-batches"></tbody></table>
+            </div>
+            <div class="card table-card" style="margin-top:12px;">
+              <h3>Records</h3>
+              <div style="margin-bottom:8px;">
+                <select id="recon-record-type"><option value="">All types</option><option>COD</option><option>PAYMENT</option><option>REFUND</option></select>
+                <select id="recon-record-status"><option value="">All statuses</option><option>MATCHED</option><option>AMOUNT_MISMATCH</option><option>MISSING_SETTLEMENT</option><option>UNMATCHED_STATEMENT</option><option>PARTIAL</option><option>OVER_REFUND</option><option>RESOLVED</option></select>
+                <button class="btn btn-ghost" onclick="loadReconRecords()">Filter</button>
+                <button class="btn btn-ghost" onclick="exportRecon()">Export CSV</button>
+              </div>
+              <table class="data-table"><thead><tr><th>Ref</th><th>Type</th><th>Expected</th><th>Actual</th><th>Variance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="recon-records"></tbody></table>
             </div>
           </div>
         </section>
