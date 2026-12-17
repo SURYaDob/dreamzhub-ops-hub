@@ -8,7 +8,7 @@ A back-office system for DreamzHub that manages orders, cash on delivery, online
 
 [![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Testing](https://img.shields.io/badge/Tests-6%20passing-brightgreen?style=for-the-badge&logo=junit5)](https://junit.org/junit5/)
+[![Testing](https://img.shields.io/badge/Tests-9%20passing-brightgreen?style=for-the-badge&logo=junit5)](https://junit.org/junit5/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
 [![Swagger](https://img.shields.io/badge/API%20Docs-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](http://localhost:8080/swagger-ui.html)
 
@@ -58,6 +58,13 @@ A back-office system for DreamzHub that manages orders, cash on delivery, online
 - Audit log for every important action (admin only)
 - Dashboard with revenue, COD, low stock, top products and a 7-day chart
 - Swagger/OpenAPI docs at `/swagger-ui.html`
+
+### Reconciliation
+- Import courier COD remittances, payment settlements and refund statements from CSV
+- Preview valid and invalid rows before commit, with rejected-row export
+- Match by reference and amount, flag amount mismatches and unmatched statement rows
+- Manual resolve and reopen exceptions with reason and actor audit
+- Filter, view and export reconciliation records and import batch history
 - H2 in-memory database for local demo, MySQL profile for production
 - Demo data seeder for quick testing
 - Dockerfile and Docker Compose (app + MySQL 8)
